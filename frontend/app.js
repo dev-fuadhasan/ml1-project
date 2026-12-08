@@ -17,6 +17,13 @@ const result = document.getElementById("result");
 const label = document.getElementById("result-label");
 const detail = document.getElementById("result-detail");
 const icon = document.getElementById("result-icon");
+const portrait = document.getElementById("result-portrait");
+const portraitFiles = {
+  lower: "portraits/low.webp",
+  moderate: "portraits/moderate.webp",
+  higher: "portraits/high.webp"
+};
+let portraitVersion = 0;
 for (const [index, field] of schema.entries()) {
   const [name, caption, options, max, step] = field;
   const wrapper = document.createElement("div");
@@ -52,6 +59,21 @@ function show(state, message, extra = "") {
   label.textContent = message;
   detail.textContent = extra;
   icon.textContent = {lower:"↓", moderate:"–", higher:"↑", error:"!", loading:"…"}[state] || "—";
+  const version = ++portraitVersion;
+  portrait.hidden = true;
+  icon.hidden = false;
+  portrait.removeAttribute("src");
+  if (portraitFiles[state]) {
+    const image = new Image();
+    image.onload = () => {
+      if (version !== portraitVersion) return;
+      portrait.src = portraitFiles[state];
+      portrait.hidden = false;
+      icon.hidden = true;
+      result.classList.add("with-portrait");
+    };
+    image.src = portraitFiles[state];
+  }
 }
 function clearResult() {
   if (currentRequest) currentRequest.abort();

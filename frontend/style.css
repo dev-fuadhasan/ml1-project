@@ -41,3 +41,14 @@ button:focus-visible{outline:3px solid #88b8ab;outline-offset:3px}
 .disclaimer{font-size:10px;text-align:center;color:#63776e;margin:14px 0 0}
 @media(min-width:761px) and (max-height:650px){body{padding:12px}.panel{padding:16px}header{margin-bottom:10px}.panel-head{margin-bottom:10px}.fields{gap:8px 12px}input,select{height:34px}.predict{margin-top:12px;height:38px}}
 @media(max-width:760px){body{padding:12px}.workspace{grid-template-columns:1fr;gap:10px}.panel{padding:14px;border-radius:15px}header{margin-bottom:10px}.brand-icon{width:35px;height:35px}.brand-icon svg{width:22px;height:22px}.panel-head{margin-bottom:10px}.fields{gap:8px 10px}label{font-size:11px}input,select{height:36px;font-size:16px;padding:0 8px}.predict{margin-top:12px;height:40px}.result{min-height:90px;margin-top:10px;gap:7px;padding:10px}.result-icon{width:34px;height:34px;font-size:18px;border-radius:10px}#result-label{font-size:16px}.disclaimer{margin-top:8px}}
+
+/* Result portraits have matching transparent canvases and are bottom-aligned. */
+[hidden]{display:none!important}
+.result.with-portrait{position:relative;overflow:hidden;justify-content:flex-start;padding:22px 12px 0;min-height:0}
+.result.with-portrait #result-label{z-index:1;position:relative;font-size:clamp(16px,2vw,21px);line-height:1.25}
+.result.with-portrait.lower #result-label{color:#196e4d}
+.result.with-portrait.moderate #result-label{color:#956120}
+.result.with-portrait.higher #result-label{color:#a03931}
+#result-portrait{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;height:calc(100% - 65px);object-fit:contain;object-position:center bottom;pointer-events:none}
+@media(max-width:760px){.result.with-portrait{min-height:260px;padding-top:15px}#result-portrait{height:calc(100% - 48px)}}
+@media(min-width:761px) and (max-height:650px){.result.with-portrait{padding-top:12px}#result-portrait{height:calc(100% - 45px)}}

@@ -1,4 +1,4 @@
-import { mkdir, copyFile, writeFile } from "node:fs/promises";
+import { mkdir, copyFile, writeFile, cp } from "node:fs/promises";
 const value = process.env.API_BASE_URL || (process.env.VERCEL ? "" : "http://127.0.0.1:8000");
 if (!value) throw new Error("Set API_BASE_URL in Vercel environment variables.");
 const url = new URL(value);
@@ -6,4 +6,5 @@ if (!["http:", "https:"].includes(url.protocol) || url.pathname !== "/" || url.s
 if (process.env.VERCEL && url.protocol !== "https:") throw new Error("Use the HTTPS backend URL.");
 await mkdir("dist", { recursive: true });
 for (const file of ["index.html", "style.css", "app.js", "icon.svg"]) await copyFile(file, "dist/" + file);
+await cp("portraits", "dist/portraits", { recursive: true });
 await writeFile("dist/config.js", "window.API_BASE_URL = " + JSON.stringify(url.origin) + ";\n");

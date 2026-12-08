@@ -1,0 +1,1 @@
+Upload the three transparent WebP assets here: low.webp, moderate.webp, high.webp. They share a 600×600 canvas, with portraits aligned to the bottom. The frontend uses the corresponding image only after a successful model prediction. Existing icons are used as fallback if an image is missing.
