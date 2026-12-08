@@ -13,10 +13,10 @@
     "Recent Major Life Event"
   ],
   "classes": {
-    "0": "Lower anxiety score",
-    "1": "Higher anxiety score"
+    "0": "Low anxiety score",
+    "1": "Moderate anxiety score",
+    "2": "High anxiety score"
   },
-  "threshold": 5,
   "numeric_ranges": {
     "Stress Level (1-10)": [
       1,
@@ -24,7 +24,7 @@
     ],
     "Sleep Hours": [
       2.5,
-      10.4
+      11.3
     ],
     "Caffeine Intake (mg/day)": [
       0,
@@ -44,7 +44,7 @@
     ],
     "Physical Activity (hrs/week)": [
       0,
-      9.9
+      10.1
     ]
   },
   "categorical_options": {
@@ -70,6 +70,20 @@
     "Recent Major Life Event": [
       "No",
       "Yes"
+    ]
+  },
+  "score_bands": {
+    "0": [
+      1,
+      3
+    ],
+    "1": [
+      4,
+      6
+    ],
+    "2": [
+      7,
+      10
     ]
   }
 }

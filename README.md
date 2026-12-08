@@ -1,6 +1,6 @@
 # Anxiety Classifier
 
-Single-page HTML/CSS/JavaScript interface and FastAPI backend using the original trained logistic regression pipeline. Educational demonstration, not a medical diagnostic tool. Inputs are not persisted by the application.
+Single-page HTML/CSS/JavaScript interface and FastAPI backend using a retrained three-class logistic regression pipeline. Educational demonstration, not a medical diagnostic tool. Inputs are not persisted by the application.
 
 ## Render (recommended backend)
 
@@ -35,6 +35,10 @@ From backend: install requirements with Python 3.13, then run uvicorn main:app -
 
 From frontend: run node build.mjs then python -m http.server 3000 --directory dist. Open http://localhost:3000.
 
-Example inputs: Age 24, Occupation Student, Stress 5, Sleep 7, Caffeine 100, Alcohol 0, Diet 7, Activity 3, Family history No, Recent event No. Expected: Lower anxiety score (class 0).
+## Multiclass model
 
-Model target: original anxiety score >= 5 vs below 5. The original saved preprocessing pipeline is used without retraining. Only model and metadata are included; training datasets are not published.
+Class 0: Low (recorded score 1–3); Class 1: Moderate (4–6); Class 2: High (7–10). These project-defined bands are not clinical severity thresholds. The data source is enhanced_anxiety_dataset.csv from the original project ZIP (provenance has not been independently verified). Ten original website features are retained. Training/validation/test: 6600/2200/2200 stratified records. Logistic regression selected by validation macro-F1 among three lightweight candidates. Held-out accuracy 0.764091; macro-F1 0.794385. See training notebook and metrics. Raw datasets are not published.
+
+After pulling this update, deploy both Render and Vercel from the latest main commit. Check /health: model_version must be multiclass-v1, with three classes. Existing API_BASE_URL and ALLOWED_ORIGINS can remain unchanged. The frontend rejects old binary backend responses instead of displaying misleading class labels.
+
+To reproduce locally, place enhanced_anxiety_dataset.csv beside training/Anxiety_Classifier_Multiclass.ipynb, install training/requirements.txt and run all cells. Copy the resulting best_model.pkl and model_metadata.json to backend/ together only if you wish to replace the already-trained deployed artifacts.

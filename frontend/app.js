@@ -2,11 +2,11 @@ const schema = [
   ["Age", "Age", 18, 64, 1],
   ["Occupation", "Occupation", ["Artist","Athlete","Chef","Doctor","Engineer","Freelancer","Lawyer","Musician","Nurse","Other","Scientist","Student","Teacher"]],
   ["Stress Level (1-10)", "Stress level (1–10)", 1, 10, 1],
-  ["Sleep Hours", "Sleep (hours)", 2.5, 10.4, "any"],
+  ["Sleep Hours", "Sleep (hours)", 2.5, 11.3, "any"],
   ["Caffeine Intake (mg/day)", "Caffeine (mg/day)", 0, 599, 1],
   ["Alcohol Consumption (drinks/week)", "Alcohol (drinks/week)", 0, 19, 1],
   ["Diet Quality (1-10)", "Diet quality (1–10)", 1, 10, 1],
-  ["Physical Activity (hrs/week)", "Activity (hours/week)", 0, 9.9, "any"],
+  ["Physical Activity (hrs/week)", "Activity (hours/week)", 0, 10.1, "any"],
   ["Family History of Anxiety", "Family history of anxiety", ["No","Yes"]],
   ["Recent Major Life Event", "Recent major life event", ["No","Yes"]]
 ];
@@ -51,7 +51,7 @@ function show(state, message, extra = "") {
   result.className = "result" + (state ? " " + state : "");
   label.textContent = message;
   detail.textContent = extra;
-  icon.textContent = {lower:"↓", higher:"↑", error:"!", loading:"…"}[state] || "—";
+  icon.textContent = {lower:"↓", moderate:"–", higher:"↑", error:"!", loading:"…"}[state] || "—";
 }
 function clearResult() {
   if (currentRequest) currentRequest.abort();
@@ -130,8 +130,11 @@ form.addEventListener("submit", async event => {
     const data = await response.json().catch(() => null);
     if (!data) throw new Error("API returned an unexpected response (HTTP " + response.status + ").");
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid input.");
-    if (![0, 1].includes(data.prediction) || typeof data.classification !== "string") throw new Error("Invalid API response.");
-    if (currentRequest === request) show(data.prediction === 0 ? "lower" : "higher", data.classification);
+    const classes = ["Low anxiety score", "Moderate anxiety score", "High anxiety score"];
+    const states = ["lower", "moderate", "higher"];
+    if (data.model_version !== "multiclass-v1") throw new Error("Backend is still using an older model. Deploy the latest Render commit.");
+    if (![0, 1, 2].includes(data.prediction) || data.classification !== classes[data.prediction]) throw new Error("Invalid API response.");
+    if (currentRequest === request) show(states[data.prediction], data.classification);
   } catch (error) {
     if (currentRequest === request) show("error", "Prediction unavailable", error.name === "AbortError" ? "Model connection timed out. Check the API and try again." : error instanceof TypeError ? "API connection blocked. Check Render CORS and API_BASE_URL." : error.message);
   } finally {

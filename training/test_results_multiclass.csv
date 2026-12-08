@@ -1,0 +1,2 @@
+Model,Accuracy,Macro Precision,Macro Recall,Macro F1
+Logistic Regression,0.764090909090909,0.801677,0.787633,0.794385

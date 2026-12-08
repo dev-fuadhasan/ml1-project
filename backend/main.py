@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 folder = Path(__file__).resolve().parent
 model = joblib.load(folder / "best_model.pkl")
 metadata = json.loads((folder / "model_metadata.json").read_text())
+if list(model.classes_) != [0, 1, 2] or set(metadata["classes"]) != {"0", "1", "2"}:
+    raise RuntimeError("Multiclass model and metadata must both contain classes 0, 1 and 2.")
 
 app = FastAPI(title="Anxiety Classifier API")
 origins = [origin.strip().rstrip("/") for origin in os.getenv(
@@ -28,7 +30,7 @@ app.add_middleware(
 @app.get("/")
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": metadata["model_name"]}
+    return {"status": "ok", "model": metadata["model_name"], "model_version": "multiclass-v1", "classes": metadata["classes"]}
 
 @app.get("/features")
 def features():
@@ -54,4 +56,5 @@ def predict(data: dict):
     inputs = pd.DataFrame([values], columns=metadata["features"])
     prediction = int(model.predict(inputs)[0])
     return {"prediction": prediction,
-            "classification": metadata["classes"][str(prediction)]}
+            "classification": metadata["classes"][str(prediction)],
+            "model_version": "multiclass-v1"}
