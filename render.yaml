@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: anxiety-classifier-api
+    runtime: docker
+    plan: free
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health

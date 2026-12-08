@@ -2,7 +2,15 @@
 
 Single-page HTML/CSS/JavaScript interface and FastAPI backend using the original trained logistic regression pipeline. Educational demonstration, not a medical diagnostic tool. Inputs are not persisted by the application.
 
-## Northflank (backend)
+## Render (recommended backend)
+
+1. In the Render dashboard, create a Blueprint from this repository (main). The root render.yaml declares one Free Docker web service, with /health as the health check. Alternatively create a Web Service manually with root directory backend, Docker runtime, Dockerfile ./Dockerfile, Docker context ., Free instance, and health check path /health.
+2. Deploy and copy the generated HTTPS onrender.com service origin. Open /health and /docs to verify startup.
+3. Deploy the frontend using the Vercel steps below.
+4. In the Render service Environment settings, set ALLOWED_ORIGINS to the exact deployed Vercel origin (no trailing slash or path). Save and redeploy. Multiple origins may be comma-separated.
+5. Render Free services sleep after 15 idle minutes; the first request may take about a minute. The frontend checks /health during cold starts and allows up to 120 seconds for a prediction request.
+
+## Northflank (alternative backend)
 
 1. Connect GitHub in Northflank and create a Developer Sandbox project.
 2. Create a Combined service from this repository, branch main.
@@ -16,9 +24,9 @@ Single-page HTML/CSS/JavaScript interface and FastAPI backend using the original
 
 1. Import the same GitHub repository, branch main.
 2. Set Root Directory to frontend. Framework preset: Other.
-3. Set environment variable API_BASE_URL to the Northflank HTTPS origin, without /predict.
+3. Set environment variable API_BASE_URL to the Render (or Northflank) HTTPS origin, without /predict.
 4. Build command: node build.mjs. Output directory: dist. No dependencies to install.
-5. Deploy. Copy the production URL into Northflank ALLOWED_ORIGINS.
+5. Deploy. Copy the production URL into the backend service's ALLOWED_ORIGINS.
 6. Open the site and submit the form. For preview deployments add their exact origins if needed.
 
 ## Local testing

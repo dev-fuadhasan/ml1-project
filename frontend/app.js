@@ -76,10 +76,27 @@ form.addEventListener("submit", async event => {
   button.disabled = true;
   button.textContent = "Predicting…";
   show("loading", "Predicting…");
-  const timeout = setTimeout(() => request.abort(), 25000);
+  const timeout = setTimeout(() => request.abort(), 120000);
   try {
     const api = window.API_BASE_URL;
     if (!api) throw new Error("API URL is not configured.");
+    if (new URL(api).hostname.endsWith(".onrender.com")) {
+      show("loading", "Connecting to model…");
+      while (!request.signal.aborted) {
+        try {
+          const health = await fetch(api + "/health", {
+            signal: request.signal,
+            cache: "no-store"
+          });
+          if (health.ok && (await health.json()).status === "ok") break;
+        } catch (error) {
+          if (request.signal.aborted) throw error;
+        }
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+      if (request.signal.aborted) throw new DOMException("Request aborted", "AbortError");
+      show("loading", "Predicting…");
+    }
     const response = await fetch(api + "/predict", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
@@ -92,7 +109,7 @@ form.addEventListener("submit", async event => {
     if (![0, 1].includes(data.prediction) || typeof data.classification !== "string") throw new Error("Invalid API response.");
     if (currentRequest === request) show(data.prediction === 0 ? "lower" : "higher", data.classification);
   } catch (error) {
-    if (currentRequest === request) show("error", "Prediction unavailable", error.name === "AbortError" ? "Request timed out. Try again." : error instanceof TypeError ? "Check the API connection and try again." : error.message);
+    if (currentRequest === request) show("error", "Prediction unavailable", error.name === "AbortError" ? "Model connection timed out. Check the API and try again." : error instanceof TypeError ? "Check the API connection and try again." : error.message);
   } finally {
     clearTimeout(timeout);
     if (currentRequest === request) {
