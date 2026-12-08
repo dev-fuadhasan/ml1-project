@@ -16,6 +16,8 @@ app = FastAPI(title="Anxiety Classifier API")
 origins = [origin.strip().rstrip("/") for origin in os.getenv(
     "ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 ).split(",") if origin.strip()]
+# The public production frontend is explicitly allowed; extra origins are configurable.
+origins = list(dict.fromkeys([*origins, "https://anxiety-classifier.vercel.app"]))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

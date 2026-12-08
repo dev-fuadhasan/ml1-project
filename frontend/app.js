@@ -82,19 +82,42 @@ form.addEventListener("submit", async event => {
     if (!api) throw new Error("API URL is not configured.");
     if (new URL(api).hostname.endsWith(".onrender.com")) {
       show("loading", "Connecting to model…");
-      while (!request.signal.aborted) {
+      // Wake the public health endpoint even if Render's startup page lacks CORS headers.
+      // No form data is sent during this check.
+      try {
+        await fetch(api + "/health", {
+          mode: "no-cors", signal: request.signal, cache: "no-store"
+        });
+      } catch (error) {
+        if (request.signal.aborted) throw error;
+        throw new Error("Cannot reach the model API. Check API_BASE_URL and Render status.");
+      }
+      let healthy = false;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        if (request.signal.aborted) throw new DOMException("Request aborted", "AbortError");
+        let health;
         try {
-          const health = await fetch(api + "/health", {
-            signal: request.signal,
-            cache: "no-store"
+          health = await fetch(api + "/health", {
+            signal: request.signal, cache: "no-store"
           });
-          if (health.ok && (await health.json()).status === "ok") break;
         } catch (error) {
           if (request.signal.aborted) throw error;
+          if (attempt === 5) throw new Error("API connection blocked. Check Render CORS and API_BASE_URL.");
         }
-        await new Promise(resolve => setTimeout(resolve, 3000));
+        if (health) {
+          if (health.ok) {
+            const status = await health.json().catch(() => null);
+            if (status?.status !== "ok") throw new Error("Unexpected health response. Check API_BASE_URL.");
+            healthy = true;
+            break;
+          }
+          if (![502, 503, 504].includes(health.status)) {
+            throw new Error("Model health check failed (HTTP " + health.status + ").");
+          }
+        }
+        if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 3000));
       }
-      if (request.signal.aborted) throw new DOMException("Request aborted", "AbortError");
+      if (!healthy) throw new Error("Model service is unavailable. Check Render deployment logs.");
       show("loading", "Predicting…");
     }
     const response = await fetch(api + "/predict", {
@@ -104,12 +127,13 @@ form.addEventListener("submit", async event => {
       signal: request.signal,
       cache: "no-store"
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
+    if (!data) throw new Error("API returned an unexpected response (HTTP " + response.status + ").");
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid input.");
     if (![0, 1].includes(data.prediction) || typeof data.classification !== "string") throw new Error("Invalid API response.");
     if (currentRequest === request) show(data.prediction === 0 ? "lower" : "higher", data.classification);
   } catch (error) {
-    if (currentRequest === request) show("error", "Prediction unavailable", error.name === "AbortError" ? "Model connection timed out. Check the API and try again." : error instanceof TypeError ? "Check the API connection and try again." : error.message);
+    if (currentRequest === request) show("error", "Prediction unavailable", error.name === "AbortError" ? "Model connection timed out. Check the API and try again." : error instanceof TypeError ? "API connection blocked. Check Render CORS and API_BASE_URL." : error.message);
   } finally {
     clearTimeout(timeout);
     if (currentRequest === request) {

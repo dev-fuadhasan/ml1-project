@@ -7,7 +7,7 @@ Single-page HTML/CSS/JavaScript interface and FastAPI backend using the original
 1. In the Render dashboard, create a Blueprint from this repository (main). The root render.yaml declares one Free Docker web service, with /health as the health check. Alternatively create a Web Service manually with root directory backend, Docker runtime, Dockerfile ./Dockerfile, Docker context ., Free instance, and health check path /health.
 2. Deploy and copy the generated HTTPS onrender.com service origin. Open /health and /docs to verify startup.
 3. Deploy the frontend using the Vercel steps below.
-4. In the Render service Environment settings, set ALLOWED_ORIGINS to the exact deployed Vercel origin (no trailing slash or path). Save and redeploy. Multiple origins may be comma-separated.
+4. In the Render service Environment settings, set ALLOWED_ORIGINS to the exact deployed Vercel origin (no trailing slash or path). Save and redeploy. Multiple origins may be comma-separated. The production Vercel origin https://anxiety-classifier.vercel.app is explicitly allowed in the backend.
 5. Render Free services sleep after 15 idle minutes; the first request may take about a minute. The frontend checks /health during cold starts and allows up to 120 seconds for a prediction request.
 
 ## Northflank (alternative backend)
@@ -18,7 +18,7 @@ Single-page HTML/CSS/JavaScript interface and FastAPI backend using the original
 4. Choose one eligible free Sandbox instance; expose port 8000 publicly using HTTP.
 5. Leave command override blank. Optional readiness HTTP probe: /health, port 8000.
 6. Deploy and copy the generated HTTPS public URL. Check /health and /docs.
-7. Set runtime environment variable ALLOWED_ORIGINS to the exact Vercel website origin (no trailing path), then restart/redeploy. Multiple origins can be comma-separated. Default permits local development only.
+7. Set runtime environment variable ALLOWED_ORIGINS to the exact Vercel website origin (no trailing path), then restart/redeploy. Multiple origins can be comma-separated. The production site https://anxiety-classifier.vercel.app is explicitly allowed alongside configured origins; defaults also allow local development.
 
 ## Vercel (frontend)
 
