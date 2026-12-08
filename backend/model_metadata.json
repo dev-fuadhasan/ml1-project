@@ -1,0 +1,75 @@
+{
+  "model_name": "Logistic Regression",
+  "features": [
+    "Stress Level (1-10)",
+    "Sleep Hours",
+    "Caffeine Intake (mg/day)",
+    "Age",
+    "Family History of Anxiety",
+    "Alcohol Consumption (drinks/week)",
+    "Diet Quality (1-10)",
+    "Physical Activity (hrs/week)",
+    "Occupation",
+    "Recent Major Life Event"
+  ],
+  "classes": {
+    "0": "Lower anxiety score",
+    "1": "Higher anxiety score"
+  },
+  "threshold": 5,
+  "numeric_ranges": {
+    "Stress Level (1-10)": [
+      1,
+      10
+    ],
+    "Sleep Hours": [
+      2.5,
+      10.4
+    ],
+    "Caffeine Intake (mg/day)": [
+      0,
+      599
+    ],
+    "Age": [
+      18,
+      64
+    ],
+    "Alcohol Consumption (drinks/week)": [
+      0,
+      19
+    ],
+    "Diet Quality (1-10)": [
+      1,
+      10
+    ],
+    "Physical Activity (hrs/week)": [
+      0,
+      9.9
+    ]
+  },
+  "categorical_options": {
+    "Family History of Anxiety": [
+      "No",
+      "Yes"
+    ],
+    "Occupation": [
+      "Artist",
+      "Athlete",
+      "Chef",
+      "Doctor",
+      "Engineer",
+      "Freelancer",
+      "Lawyer",
+      "Musician",
+      "Nurse",
+      "Other",
+      "Scientist",
+      "Student",
+      "Teacher"
+    ],
+    "Recent Major Life Event": [
+      "No",
+      "Yes"
+    ]
+  }
+}

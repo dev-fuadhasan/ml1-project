@@ -1,0 +1,104 @@
+const schema = [
+  ["Age", "Age", 18, 64, 1],
+  ["Occupation", "Occupation", ["Artist","Athlete","Chef","Doctor","Engineer","Freelancer","Lawyer","Musician","Nurse","Other","Scientist","Student","Teacher"]],
+  ["Stress Level (1-10)", "Stress level (1–10)", 1, 10, 1],
+  ["Sleep Hours", "Sleep (hours)", 2.5, 10.4, "any"],
+  ["Caffeine Intake (mg/day)", "Caffeine (mg/day)", 0, 599, 1],
+  ["Alcohol Consumption (drinks/week)", "Alcohol (drinks/week)", 0, 19, 1],
+  ["Diet Quality (1-10)", "Diet quality (1–10)", 1, 10, 1],
+  ["Physical Activity (hrs/week)", "Activity (hours/week)", 0, 9.9, "any"],
+  ["Family History of Anxiety", "Family history of anxiety", ["No","Yes"]],
+  ["Recent Major Life Event", "Recent major life event", ["No","Yes"]]
+];
+const form = document.getElementById("form");
+const fields = document.getElementById("fields");
+const button = document.getElementById("predict");
+const result = document.getElementById("result");
+const label = document.getElementById("result-label");
+const detail = document.getElementById("result-detail");
+const icon = document.getElementById("result-icon");
+for (const [index, field] of schema.entries()) {
+  const [name, caption, options, max, step] = field;
+  const wrapper = document.createElement("div");
+  wrapper.className = "field";
+  const title = document.createElement("label");
+  title.textContent = caption;
+  title.htmlFor = "field-" + index;
+  let control;
+  if (Array.isArray(options)) {
+    control = document.createElement("select");
+    const empty = new Option("Select", "", true, true);
+    empty.disabled = true;
+    control.add(empty);
+    options.forEach(value => control.add(new Option(value, value)));
+  } else {
+    control = document.createElement("input");
+    control.type = "number";
+    control.min = options;
+    control.max = max;
+    control.step = step;
+    control.placeholder = options + " – " + max;
+    control.inputMode = step === 1 ? "numeric" : "decimal";
+  }
+  control.id = title.htmlFor;
+  control.name = name;
+  control.required = true;
+  wrapper.append(title, control);
+  fields.append(wrapper);
+}
+let currentRequest = null;
+function show(state, message, extra = "") {
+  result.className = "result" + (state ? " " + state : "");
+  label.textContent = message;
+  detail.textContent = extra;
+  icon.textContent = {lower:"↓", higher:"↑", error:"!", loading:"…"}[state] || "—";
+}
+function clearResult() {
+  if (currentRequest) currentRequest.abort();
+  currentRequest = null;
+  button.disabled = false;
+  button.innerHTML = 'Predict <span aria-hidden="true">→</span>';
+  show("", "No prediction yet");
+}
+form.addEventListener("reset", clearResult);
+form.addEventListener("input", clearResult);
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  if (currentRequest) currentRequest.abort();
+  const request = new AbortController();
+  currentRequest = request;
+  const payload = {};
+  for (const [name, , options] of schema) {
+    const value = form.elements.namedItem(name).value;
+    payload[name] = Array.isArray(options) ? value : Number(value);
+  }
+  button.disabled = true;
+  button.textContent = "Predicting…";
+  show("loading", "Predicting…");
+  const timeout = setTimeout(() => request.abort(), 25000);
+  try {
+    const api = window.API_BASE_URL;
+    if (!api) throw new Error("API URL is not configured.");
+    const response = await fetch(api + "/predict", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(payload),
+      signal: request.signal,
+      cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid input.");
+    if (![0, 1].includes(data.prediction) || typeof data.classification !== "string") throw new Error("Invalid API response.");
+    if (currentRequest === request) show(data.prediction === 0 ? "lower" : "higher", data.classification);
+  } catch (error) {
+    if (currentRequest === request) show("error", "Prediction unavailable", error.name === "AbortError" ? "Request timed out. Try again." : error instanceof TypeError ? "Check the API connection and try again." : error.message);
+  } finally {
+    clearTimeout(timeout);
+    if (currentRequest === request) {
+      currentRequest = null;
+      button.disabled = false;
+      button.innerHTML = 'Predict <span aria-hidden="true">→</span>';
+    }
+  }
+});

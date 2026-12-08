@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Anxiety Classifier</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg></div>
+      <h1>Anxiety Classifier</h1>
+    </header>
+    <div class="workspace">
+      <form id="form" class="panel form-panel">
+        <div class="panel-head"><h2>Input features</h2><button type="reset" class="reset">Reset</button></div>
+        <div id="fields" class="fields"></div>
+        <button class="predict" id="predict" type="submit">Predict <span aria-hidden="true">→</span></button>
+      </form>
+      <section class="panel result-panel" aria-labelledby="result-title">
+        <h2 id="result-title">Prediction result</h2>
+        <div id="result" class="result" role="status" aria-live="polite">
+          <div class="result-icon" aria-hidden="true" id="result-icon">—</div>
+          <p id="result-label">No prediction yet</p>
+          <p id="result-detail"></p>
+        </div>
+        <p class="disclaimer">Educational model · Not a medical diagnosis</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
